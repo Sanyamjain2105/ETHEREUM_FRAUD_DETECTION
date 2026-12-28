@@ -8,13 +8,13 @@ This document compiles evaluation metrics from two phases of the project:
 - GCN embeddings (GCN feature extractor → classical models)
 - Node2Vec embeddings (node2vec feature extractor → classical models)
 
-The same downstream models were used in both settings: XGBoost, Random Forest, and SVM. Metrics are reported on the same held-out test set.
+The tabular baseline uses Logistic Regression, Random Forest and XGBoost. Both graph embedding settings use XGBoost, Random Forest and SVM on the same downstream split. The tabular and graph datasets differ; their scores are not directly comparable.
 
-Dataset snapshot from notebook output:
+Graph dataset snapshot from notebook output:
 - Final feature matrix shape: 54,911 × 136
 - Label distribution: 53,746 normal, 1,165 phishing (≈2.12% phishing in sampled set)
 
-> Note: Precision/Recall/F1 in the tables below refer to the phishing class (binary metrics) as printed by the notebook under “Additional Metrics: Binary”. Overall accuracy and macro averages are also included when available.
+> Note: Precision/Recall/F1 refer to the positive class (fraud for the tabular baseline, phishing for the graph experiments) as printed by the notebook under “Additional Metrics: Binary”. Overall accuracy and macro averages are also included when available.
 
 ---
 
@@ -24,14 +24,14 @@ Source: `simple models/ETHEREUM FRAUD DETECTION.ipynb`
 
 The notebook trains three classical models on the tabular transaction dataset after preprocessing, feature selection, PowerTransformer normalization and SMOTE oversampling. Reported metrics below are taken from the printed `classification_report` and confusion matrices:
 
-| Model | Precision (phish) | Recall (phish) | F1 (phish) | Accuracy | Confusion Matrix (TN FP; FN TP) |
+| Model | Precision (fraud) | Recall (fraud) | F1 (fraud) | Accuracy | Confusion Matrix (TN FP; FN TP) |
 |---|---:|---:|---:|---:|---|
 | Logistic Regression | 0.58 | 0.94 | 0.72 | 0.84 | [[1262, 285], [27, 395]] |
 | Random Forest | 0.91 | 0.96 | 0.94 | 0.97 | [[1507, 40], [16, 406]] |
 | XGBoost | 0.79 | 0.98 | 0.88 | 0.94 | [[1437, 110], [7, 415]] |
 
 Baseline observations:
-- All three models benefit from SMOTE; Random Forest achieves the strongest phishing F1 (0.94) on this tabular dataset.
+- All three models benefit from SMOTE; Random Forest achieves the strongest fraud-class F1 (0.94) on this tabular dataset.
 - XGBoost attains the highest recall (0.98) with solid precision (0.79), yielding F1=0.88.
 - Logistic Regression trades precision for high recall; still a decent starting point (F1=0.72).
 
@@ -88,6 +88,8 @@ The notebook produced PR and ROC curves for each model in both settings. Refer t
 ---
 
 ## 5) Reproducibility notes
+
+Graph embeddings are extracted using the full sampled graph before downstream classification. This is a transductive experiment, not evidence of temporal or inductive generalization.
 
 - Source: `gnn/GNN.ipynb`
 - Ensure the dataset from EPTransNet (Ethereum Phishing Transaction Network) is available under `gnn/dataset/` as used in the notebook. See the project README for setup details.
